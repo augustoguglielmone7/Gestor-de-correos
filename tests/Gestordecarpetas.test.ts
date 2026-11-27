@@ -68,5 +68,72 @@ describe("RF-06 gestión de carpetas", () => {
         expect(() => gestor.eliminar(99))
             .toThrow("El correo no existe.");
     });
+ test("permite restaurar un correo eliminado", () => {
+        const gestor = new GestorCarpetas();
+        const contacto = new Contacto("Ignacio", "ignacio@gmail.com");
+
+        const correo = new Correo(
+            "Hola",
+            "Saludo",
+            1,
+            [contacto],
+            contacto
+        );
+
+        gestor.agregarRecibido(correo);
+        gestor.eliminar(1);
+        gestor.restaurar(1);
+
+        expect(gestor.obtenerCarpeta("recibidos")).toEqual([correo]);
+        expect(gestor.obtenerCarpeta("eliminados")).toHaveLength(0);
+    });
+
+    test("no permite consultar una carpeta inexistente", () => {
+        const gestor = new GestorCarpetas();
+
+        expect(() => gestor.obtenerCarpeta("inexistente"))
+            .toThrow("La carpeta no existe.");
+    });
+
+    test("permite mover un borrador a enviados", () => {
+        const gestor = new GestorCarpetas();
+        const contacto = new Contacto("Pilar", "pilar@gmail.com");
+
+        const correo = new Correo(
+            "Información importante",
+            "Aviso",
+            1,
+            [contacto],
+            contacto
+        );
+
+        gestor.agregarBorrador(correo);
+        gestor.moverAEnviados(1);
+
+        expect(gestor.obtenerCarpeta("borradores")).toHaveLength(0);
+        expect(gestor.obtenerCarpeta("enviados")).toEqual([correo]);
+    });
+
+    test("no permite mover a enviados un correo recibido", () => {
+        const gestor = new GestorCarpetas();
+        const contacto = new Contacto("Francisco", "francisco@gmail.com");
+
+        const correo = new Correo(
+            "Mensaje recibido",
+            "Aviso",
+            1,
+            [contacto],
+            contacto
+        );
+
+        gestor.agregarRecibido(correo);
+
+        expect(() => gestor.moverAEnviados(1))
+            .toThrow("El correo debe estar en borradores.");
+
+        expect(gestor.obtenerCarpeta("recibidos")).toEqual([correo]);
+        expect(gestor.obtenerCarpeta("enviados")).toHaveLength(0);
+    });
+
 
    
