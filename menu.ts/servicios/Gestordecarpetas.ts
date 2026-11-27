@@ -21,7 +21,7 @@ export class GestorCarpetas {
         this.borradores.push(correo);
     }
 
-    public moverA(correoId: number, destino: string): void {
+    private moverA(correoId: number, destino: string): void { 
         const carpetas = [
             this.recibidos,
             this.enviados,
@@ -145,6 +145,14 @@ export class GestorCarpetas {
         }
 
         return nombre;
+    }
+    public moverAEnviados(correoId: number): void {
+
+     if (this.buscarCarpetaDe(correoId) !== "borradores") {
+        throw new Error("El correo debe estar en borradores.");
+     }
+
+     this.moverA(correoId, "enviados");
     }
 }
 

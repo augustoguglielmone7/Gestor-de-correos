@@ -1,4 +1,5 @@
 import type { IUsuario } from "../interfaces/Iusuario";
+import { Correo } from "../correos/Correos";
 
 export class ServidorCorreo {
 
@@ -25,5 +26,58 @@ export class ServidorCorreo {
     public obtenerUsuarios(): IUsuario[] {
 
         return [...this.usuarios];
+    }
+    public enviarCorreo(correo: Correo): void {
+
+     const remitente = this.buscarUsuario(
+        correo.getRemitente().getEmail()
+     );
+
+     if (!remitente) {
+        throw new Error("El remitente no está registrado.");
+     }
+
+     if (!correo.getAsunto().trim()) {
+        throw new Error("El asunto es obligatorio.");
+     }
+
+     if (correo.getDestinatarios().length === 0) {
+        throw new Error("Debe existir al menos un destinatario.");
+     }
+
+     const destinatarios: IUsuario[] = [];
+
+     for (const contacto of correo.getDestinatarios()) {
+
+        const usuario = this.buscarUsuario(contacto.getEmail());
+
+        if (!usuario) {
+            throw new Error("El destinatario no está registrado.");
+        }
+
+        if (usuario === remitente) {
+            throw new Error("No se permite el envío a uno mismo.");
+        }
+
+        if (!destinatarios.includes(usuario)) {
+            destinatarios.push(usuario);
+        }
+     }
+
+     const bandejasRemitente = remitente.getBandejas();
+
+     const existeBorrador = bandejasRemitente
+        .obtenerCarpeta("borradores")
+        .some(c => c.getId() === correo.getId());
+
+     if (!existeBorrador) {
+        bandejasRemitente.agregarBorrador(correo);
+     }
+
+     bandejasRemitente.moverAEnviados(correo.getId());
+
+     for (const destinatario of destinatarios) {
+        destinatario.getBandejas().agregarRecibido(correo.copiar());
+     }
     }
 }
