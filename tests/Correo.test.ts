@@ -61,4 +61,70 @@ describe("RF-01: creacion de correos", () => {
         expect(correo.getLeido()).toEqual(true);
         expect(correo.getFavorito()).toEqual(true);
     });
+    test("la copia conserva la información del correo original", () => {
+
+     const remitente = new Contacto("Emiliano Costa", "emiliano@gmail.com");
+     const destinatario = new Contacto("Julieta Vega", "julieta@gmail.com");
+
+     const original = new Correo(
+        "Tenemos una reunión mañana",
+        "Reunión",
+        1,
+        [destinatario],
+        remitente
+     );
+
+     const copia = original.copiar();
+
+     expect(copia.getId()).toBe(original.getId());
+     expect(copia.getAsunto()).toBe(original.getAsunto());
+     expect(copia.getCuerpo()).toBe(original.getCuerpo());
+     expect(copia.getRemitente()).toEqual(original.getRemitente());
+     expect(copia.getDestinatarios()).toEqual(original.getDestinatarios());
+     expect(copia.getFecha()).toEqual(original.getFecha());
+
+    });
+
+    test("la copia es una instancia independiente del correo original", () => {
+
+     const remitente = new Contacto("Lautaro Méndez", "lautaro@gmail.com");
+
+     const original = new Correo(
+        "Información importante",
+        "Aviso",
+        2,
+        [],
+        remitente
+     );
+
+     const copia = original.copiar();
+
+     expect(copia).not.toBe(original);
+
+    });
+
+    test("modificar los estados de una copia no afecta al correo original", () => {
+
+     const remitente = new Contacto("Agustín Herrera", "agustin@gmail.com");
+
+     const original = new Correo(
+        "Entrega del trabajo",
+        "Trabajo práctico",
+        3,
+        [],
+        remitente
+     );
+
+     const copia = original.copiar();
+
+     copia.setLeido(true);
+     copia.setFavorito(true);
+
+     expect(copia.getLeido()).toBe(true);
+     expect(copia.getFavorito()).toBe(true);
+
+     expect(original.getLeido()).toBe(false);
+     expect(original.getFavorito()).toBe(false);
+
+    });
 });
