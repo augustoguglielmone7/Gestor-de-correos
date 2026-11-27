@@ -117,5 +117,61 @@ describe("Servidor de correos", () => {
         .toHaveLength(0);
 
     });
+    test("eliminar un correo no afecta a los demás destinatarios", () => {
+
+     const servidor = new ServidorCorreo();
+
+     const remitente = new Usuario("Franco", "franco@gmail.com");
+     const lucas = new Usuario("Lucas", "lucas@gmail.com");
+     const sofia = new Usuario("Sofía", "sofia@gmail.com");
+     const clara = new Usuario("Clara", "clara@gmail.com");
+
+     servidor.registrarUsuario(remitente);
+     servidor.registrarUsuario(lucas);
+     servidor.registrarUsuario(sofia);
+     servidor.registrarUsuario(clara);
+
+     const correo = new Correo(
+        "Recuerden entregar el proyecto",
+        "Entrega final",
+        2,
+        [
+            new Contacto("Lucas", "lucas@gmail.com"),
+            new Contacto("Sofía", "sofia@gmail.com"),
+            new Contacto("Clara", "clara@gmail.com")
+        ],
+        new Contacto("Franco", "franco@gmail.com")
+     );
+
+     servidor.enviarCorreo(correo);
+
+     // Lucas elimina su correo.
+     lucas.getBandejas().eliminar(2);
+
+     // Verificamos las bandejas de Lucas.
+     expect(lucas.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+     expect(lucas.getBandejas().obtenerCarpeta("eliminados"))
+        .toEqual([correo]);
+
+     // Los demás destinatarios conservan el correo.
+     expect(sofia.getBandejas().obtenerCarpeta("recibidos"))
+        .toEqual([correo]);
+
+     expect(clara.getBandejas().obtenerCarpeta("recibidos"))
+        .toEqual([correo]);
+
+     // El remitente conserva su correo enviado.
+     expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toEqual([correo]);
+
+     expect(sofia.getBandejas().obtenerCarpeta("eliminados"))
+        .toHaveLength(0);
+
+     expect(clara.getBandejas().obtenerCarpeta("eliminados"))
+        .toHaveLength(0);
+
+    });
 
 });
