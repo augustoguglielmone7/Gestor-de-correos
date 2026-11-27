@@ -1,6 +1,8 @@
 import { describe, test, expect } from "vitest";
 import { ServidorCorreo } from "../menu.ts/Usuarios/Servidorcorreo";
 import { Usuario } from "../menu.ts/Usuarios/Usuario";
+import { Correo } from "../menu.ts/correos/Correos";
+import { Contacto } from "../menu.ts/correos/Contacto";
 
 describe("Servidor de correos", () => {
 
@@ -69,6 +71,50 @@ describe("Servidor de correos", () => {
         );
 
         expect(servidor.obtenerUsuarios()).toHaveLength(3);
+
+    });
+    test("envía un correo automáticamente a tres destinatarios", () => {
+
+     const servidor = new ServidorCorreo();
+
+     const remitente = new Usuario("Bautista", "bautista@gmail.com");
+     const delfina = new Usuario("Delfina", "delfina@gmail.com");
+     const ramiro = new Usuario("Ramiro", "ramiro@gmail.com");
+     const victoria = new Usuario("Victoria", "victoria@gmail.com");
+
+     servidor.registrarUsuario(remitente);
+     servidor.registrarUsuario(delfina);
+     servidor.registrarUsuario(ramiro);
+     servidor.registrarUsuario(victoria);
+
+     const correo = new Correo(
+        "Mañana tenemos una reunión",
+        "Reunión de equipo",
+        1,
+        [
+            new Contacto("Delfina", "delfina@gmail.com"),
+            new Contacto("Ramiro", "ramiro@gmail.com"),
+            new Contacto("Victoria", "victoria@gmail.com")
+        ],
+        new Contacto("Bautista", "bautista@gmail.com")
+     );
+
+     servidor.enviarCorreo(correo);
+
+     expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toEqual([correo]);
+
+     expect(delfina.getBandejas().obtenerCarpeta("recibidos"))
+        .toEqual([correo]);
+
+     expect(ramiro.getBandejas().obtenerCarpeta("recibidos"))
+        .toEqual([correo]);
+
+     expect(victoria.getBandejas().obtenerCarpeta("recibidos"))
+        .toEqual([correo]);
+
+     expect(remitente.getBandejas().obtenerCarpeta("borradores"))
+        .toHaveLength(0);
 
     });
 
