@@ -173,5 +173,61 @@ describe("Servidor de correos", () => {
         .toHaveLength(0);
 
     });
+    test("los estados de leído y favorito son independientes por usuario", () => {
+
+     const servidor = new ServidorCorreo();
+
+     const remitente = new Usuario("Gonzalo", "gonzalo@gmail.com");
+     const agustina = new Usuario("Agustina", "agustina@gmail.com");
+     const manuel = new Usuario("Manuel", "manuel@gmail.com");
+
+     servidor.registrarUsuario(remitente);
+     servidor.registrarUsuario(agustina);
+     servidor.registrarUsuario(manuel);
+
+     const correo = new Correo(
+        "Información sobre el examen",
+        "Examen final",
+        3,
+        [
+            new Contacto("Agustina", "agustina@gmail.com"),
+            new Contacto("Manuel", "manuel@gmail.com")
+        ],
+        new Contacto("Gonzalo", "gonzalo@gmail.com")
+     );
+
+     servidor.enviarCorreo(correo);
+
+     const correoAgustina = agustina.getBandejas()
+        .obtenerCarpeta("recibidos")[0];
+
+     const correoManuel = manuel.getBandejas()
+        .obtenerCarpeta("recibidos")[0];
+
+     if (!correoAgustina || !correoManuel) {
+        throw new Error("No se recibieron los correos.");
+     }
+
+     correoAgustina.setLeido(true);
+     correoAgustina.setFavorito(true);
+
+     expect(correoAgustina.getLeido()).toBe(true);
+     expect(correoAgustina.getFavorito()).toBe(true);
+
+     expect(correoManuel.getLeido()).toBe(false);
+     expect(correoManuel.getFavorito()).toBe(false);
+
+     expect(correo.getLeido()).toBe(false);
+     expect(correo.getFavorito()).toBe(false);
+
+     expect(correoAgustina).not.toBe(correoManuel);
+
+     expect(agustina.getBandejas().obtenerFavoritos())
+        .toContain(correoAgustina);
+
+     expect(manuel.getBandejas().obtenerFavoritos())
+        .toHaveLength(0);
+
+    });
 
 });

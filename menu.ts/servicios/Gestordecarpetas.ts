@@ -80,6 +80,19 @@ export class GestorCarpetas {
     public buscar(texto: string): Correo[] {
         return this.recibidos.filter(contieneTexto(texto));
     }
+    public buscarPorAsunto(asunto: string): Correo[] {
+    return this.recibidos.filter(correo =>
+        correo.getAsunto().toLowerCase()
+            .includes(asunto.trim().toLowerCase())
+    );
+    }
+
+    public filtrar(
+         nombre: string,
+         predicado: (correo: Correo) => boolean
+    ): Correo[] {
+         return this.obtenerCarpeta(nombre).filter(predicado);
+    }
 
     public obtenerNoLeidos(nombre: string): Correo[] {
         return this.obtenerCarpeta(nombre).filter(esNoLeido);
