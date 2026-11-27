@@ -3,6 +3,13 @@ import { ServidorCorreo } from "../menu.ts/Usuarios/Servidorcorreo";
 import { Usuario } from "../menu.ts/Usuarios/Usuario";
 import { Correo } from "../menu.ts/correos/Correos";
 import { Contacto } from "../menu.ts/correos/Contacto";
+import {
+    combinarAND,
+    combinarOR,
+    combinarNOT,
+    esFavorito,
+    esNoLeido
+} from "../menu.ts/servicios/Predicado";
 
 describe("Servidor de correos", () => {
 
