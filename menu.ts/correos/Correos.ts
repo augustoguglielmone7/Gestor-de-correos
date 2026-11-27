@@ -63,4 +63,21 @@ export class Correo {
     public setFavorito(favorito: boolean): void {
         this.favorito = favorito;
     }
+    public copiar(): Correo {
+
+     const copia = new Correo(
+        this.cuerpo,
+        this.asunto,
+        this.id,
+        this.destinatarios,
+        this.remitente
+     );
+
+     copia.fecha = new Date(this.fecha.getTime());
+
+     return copia;
+    }
+    public getFecha(): Date {
+     return new Date(this.fecha.getTime());
+    }
 }
