@@ -134,6 +134,91 @@ describe("RF-06 gestión de carpetas", () => {
         expect(gestor.obtenerCarpeta("recibidos")).toEqual([correo]);
         expect(gestor.obtenerCarpeta("enviados")).toHaveLength(0);
     });
+    test("no permite eliminar dos veces el mismo correo", () => {
+        const gestor = new GestorCarpetas();
+        const contacto = new Contacto("Malena", "malena@gmail.com");
 
+        const correo = new Correo(
+            "Mensaje",
+            "Saludo",
+            1,
+            [contacto],
+            contacto
+        );
+
+        gestor.agregarRecibido(correo);
+        gestor.eliminar(1);
+
+        expect(() => gestor.eliminar(1))
+            .toThrow("El correo ya esta eliminado.");
+
+        expect(gestor.obtenerCarpeta("eliminados")).toHaveLength(1);
+    });
+
+    test("no permite restaurar un correo que no está eliminado", () => {
+        const gestor = new GestorCarpetas();
+        const contacto = new Contacto("Sebastián", "sebastian@gmail.com");
+
+        const correo = new Correo(
+            "Mensaje",
+            "Saludo",
+            1,
+            [contacto],
+            contacto
+        );
+
+        gestor.agregarRecibido(correo);
+
+        expect(() => gestor.restaurar(1))
+            .toThrow("El correo no esta en eliminados.");
+
+        expect(gestor.obtenerCarpeta("recibidos")).toEqual([correo]);
+    });
+
+    test("restaura un correo enviado a su bandeja original", () => {
+        const gestor = new GestorCarpetas();
+        const contacto = new Contacto("Milagros", "milagros@gmail.com");
+
+        const correo = new Correo(
+            "Entrega del proyecto",
+            "Trabajo",
+            1,
+            [contacto],
+            contacto
+        );
+
+        gestor.agregarBorrador(correo);
+        gestor.moverAEnviados(1);
+        gestor.eliminar(1);
+        gestor.restaurar(1);
+
+        expect(gestor.obtenerCarpeta("enviados")).toEqual([correo]);
+        expect(gestor.obtenerCarpeta("eliminados")).toHaveLength(0);
+        expect(gestor.obtenerCarpeta("recibidos")).toHaveLength(0);
+    });
+
+    test("consultar una carpeta no permite modificar su arreglo interno", () => {
+        const gestor = new GestorCarpetas();
+        const contacto = new Contacto("Federico", "federico@gmail.com");
+
+        const correo = new Correo(
+            "Mensaje",
+            "Saludo",
+            1,
+            [contacto],
+            contacto
+        );
+
+        gestor.agregarRecibido(correo);
+
+        const carpeta = gestor.obtenerCarpeta("recibidos");
+
+        carpeta.pop();
+
+        expect(carpeta).toHaveLength(0);
+        expect(gestor.obtenerCarpeta("recibidos")).toHaveLength(1);
+    });
+
+});
 
    
