@@ -1,3 +1,5 @@
+import type { IContacto } from "../interfaces/Icontacto";
+
 export class Contacto { 
     
     private nombrecompleto: string;
