@@ -97,8 +97,6 @@ describe("Estadísticas mediante programación funcional", () => {
 
     });
 
-});
-
 
 describe("Estadísticas individuales por usuario", () => {
 

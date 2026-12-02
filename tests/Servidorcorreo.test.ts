@@ -551,6 +551,71 @@ test("no permite que un usuario se envíe un correo a sí mismo", () => {
 
 });
 
+test("no distribuye dos veces el correo a un destinatario repetido", () => {
 
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario("Lisandro", "lisandro@gmail.com");
+    const destinatario = new Usuario("Isabella", "isabella@gmail.com");
+
+    servidor.registrarUsuario(remitente);
+    servidor.registrarUsuario(destinatario);
+
+    const correo = new Correo(
+        "Información general",
+        "Comunicado",
+        1,
+        [
+            new Contacto("Isabella", "isabella@gmail.com"),
+            new Contacto("Isabella", "isabella@gmail.com")
+        ],
+        new Contacto("Lisandro", "lisandro@gmail.com")
+    );
+
+    servidor.enviarCorreo(correo);
+
+    expect(destinatario.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(1);
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(1);
+
+});
+
+test("permite enviar un correo previamente guardado como borrador", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario("Lázaro", "lazaro@gmail.com");
+    const destinatario = new Usuario("Martina", "martina@gmail.com");
+
+    servidor.registrarUsuario(remitente);
+    servidor.registrarUsuario(destinatario);
+
+    const correo = new Correo(
+        "Entrega del informe",
+        "Informe técnico",
+        1,
+        [new Contacto("Martina", "martina@gmail.com")],
+        new Contacto("Lázaro", "lazaro@gmail.com")
+    );
+
+    remitente.getBandejas().agregarBorrador(correo);
+
+    expect(remitente.getBandejas().obtenerCarpeta("borradores"))
+        .toHaveLength(1);
+
+    servidor.enviarCorreo(correo);
+
+    expect(remitente.getBandejas().obtenerCarpeta("borradores"))
+        .toHaveLength(0);
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toEqual([correo]);
+
+    expect(destinatario.getBandejas().obtenerCarpeta("recibidos"))
+        .toEqual([correo]);
+
+   });
 
 });
