@@ -1,7 +1,8 @@
 import type { IUsuario } from "../interfaces/Iusuario";
 import { Correo } from "../correos/Correos";
+import type { IServidorCorreo } from "../interfaces/Iservidorcorreo";
 
-export class ServidorCorreo {
+export class ServidorCorreo implements IServidorCorreo {
 
     private readonly usuarios: IUsuario[] = [];
 
