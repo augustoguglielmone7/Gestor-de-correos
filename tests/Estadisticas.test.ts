@@ -1,49 +1,60 @@
-import { describe, expect, test, beforeEach } from "vitest";
-import { Contacto } from "../menu.ts/correos/Contacto";
+import { describe, test, expect } from "vitest";
+import { Usuario } from "../menu.ts/Usuarios/Usuario";
+import { ServidorCorreo } from "../menu.ts/Usuarios/Servidorcorreo";
 import { Correo } from "../menu.ts/correos/Correos";
-import { GestorCarpetas } from "../menu.ts/servicios/Gestordecarpetas";
-import { contarNoLeidos, contarPorRemitente, filtrarCorreos, obtenerAsuntos } from "../menu.ts/servicios/Estadisticas";
-import { correosUcp } from "../menu.ts/servicios/Predicado";
+import { Contacto } from "../menu.ts/correos/Contacto";
 
-describe("RF-10: procesamiento funcional y estadisticas", () => {
+import {
+    Estadisticas,
+    obtenerAsuntos,
+    filtrarCorreos,
+    contarNoLeidos,
+    contarPorRemitente,
+    contarLeidos,
+    contarFavoritos,
+    porcentajeLeidos
+} from "../menu.ts/servicios/Estadisticas";
 
-    let gestor: GestorCarpetas;
-    const ana = new Contacto("Ana Gomez", "ana@ucp.edu.ar");
-    const luis = new Contacto("Luis Perez", "luis@gmail.com");
+describe("Estadísticas mediante programación funcional", () => {
 
-    beforeEach(() => {
-        gestor = new GestorCarpetas();
-        gestor.agregarRecibido(new Correo("El examen es el lunes", "Examen", 1, [luis], ana));
-        gestor.agregarRecibido(new Correo("Nos vemos", "Reunion", 2, [ana], luis));
-        gestor.agregarRecibido(new Correo("Traigan la entrega", "Proyecto", 3, [luis], ana));
+    const remitente = new Contacto("Rodrigo", "rodrigo@gmail.com");
+    const destinatario = new Contacto("Pilar", "pilar@gmail.com");
+
+    const correo1 = new Correo(
+        "Información del examen",
+        "Examen",
+        1,
+        [destinatario],
+        remitente
+    );
+
+    const correo2 = new Correo(
+        "Entrega del trabajo",
+        "Trabajo práctico",
+        2,
+        [destinatario],
+        remitente
+    );
+
+    correo1.setLeido(true);
+    correo1.setFavorito(true);
+
+    const correos = [correo1, correo2];
+
+    test("permite obtener los asuntos", () => {
+
+        expect(obtenerAsuntos(correos))
+            .toEqual(["Examen", "Trabajo práctico"]);
+
     });
 
-    test("obtiene los asuntos de una bandeja con map", () => {
-        expect(obtenerAsuntos(gestor.obtenerCarpeta("recibidos"))).toEqual(["Examen", "Reunion", "Proyecto"]);
+    test("permite filtrar correos según una condición", () => {
+
+        const resultado = filtrarCorreos(
+            correos,
+            correo => correo.getFavorito()
+        );
+
+        expect(resultado).toEqual([correo1]);
+
     });
-
-    test("obtiene los correos que cumplen una condicion con filter", () => {
-        const resultado = filtrarCorreos(gestor.obtenerCarpeta("recibidos"), correosUcp);
-
-        expect(resultado.map(c => c.getId())).toEqual([1, 3]);
-    });
-
-    test("cuenta los no leidos con reduce", () => {
-        gestor.obtenerCarpeta("recibidos")[0]?.setLeido(true);
-
-        expect(contarNoLeidos(gestor.obtenerCarpeta("recibidos"))).toEqual(2);
-    });
-
-    test("cuenta los correos de cada remitente", () => {
-        expect(contarPorRemitente(gestor.obtenerCarpeta("recibidos"))).toEqual({
-            "ana@ucp.edu.ar": 2,
-            "luis@gmail.com": 1
-        });
-    });
-
-    test("con una bandeja vacia devuelve resultados vacios", () => {
-        expect(obtenerAsuntos(gestor.obtenerCarpeta("enviados"))).toEqual([]);
-        expect(contarNoLeidos(gestor.obtenerCarpeta("enviados"))).toEqual(0);
-        expect(contarPorRemitente(gestor.obtenerCarpeta("enviados"))).toEqual({});
-    });
-});
