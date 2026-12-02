@@ -1,6 +1,7 @@
 import { Contacto } from "./Contacto";
+import type { ICorreo } from "../interfaces/Icorreo";
 
-export class Correo {
+export class Correo implements ICorreo {
 
     private cuerpo: string;
     private asunto: string;
