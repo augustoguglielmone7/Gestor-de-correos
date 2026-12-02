@@ -1,11 +1,10 @@
-import { GestorCarpetas } from "../servicios/Gestordecarpetas";
-
+import type { IGestorCarpetas } from "./Igestorcarpetas";
 export interface IUsuario {
 
     getNombreCompleto(): string;
 
     getEmail(): string;
 
-    getBandejas(): GestorCarpetas;
+    getBandejas(): IGestorCarpetas;
 
 }
