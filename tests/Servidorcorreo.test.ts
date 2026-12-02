@@ -415,5 +415,142 @@ describe("Servidor de correos", () => {
         .toEqual([correo]);
 
    });
+   test("no permite enviar si el remitente no está registrado", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const destinatario = new Usuario("Abril", "abril@gmail.com");
+
+    servidor.registrarUsuario(destinatario);
+
+    const correo = new Correo(
+        "Información importante",
+        "Aviso",
+        1,
+        [new Contacto("Abril", "abril@gmail.com")],
+        new Contacto("Matías", "matias@gmail.com")
+    );
+
+    expect(() => servidor.enviarCorreo(correo))
+        .toThrow("El remitente no está registrado.");
+
+    expect(destinatario.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+});
+
+test("no permite enviar un correo con asunto vacío", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario("Simón", "simon@gmail.com");
+    const destinatario = new Usuario("Emilia", "emilia@gmail.com");
+
+    servidor.registrarUsuario(remitente);
+    servidor.registrarUsuario(destinatario);
+
+    const correo = new Correo(
+        "Contenido del mensaje",
+        "   ",
+        1,
+        [new Contacto("Emilia", "emilia@gmail.com")],
+        new Contacto("Simón", "simon@gmail.com")
+    );
+
+    expect(() => servidor.enviarCorreo(correo))
+        .toThrow("El asunto es obligatorio.");
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(0);
+
+    expect(destinatario.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+});
+
+test("no permite enviar un correo sin destinatarios", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario("Thiago", "thiago@gmail.com");
+
+    servidor.registrarUsuario(remitente);
+
+    const correo = new Correo(
+        "Contenido",
+        "Comunicado",
+        1,
+        [],
+        new Contacto("Thiago", "thiago@gmail.com")
+    );
+
+    expect(() => servidor.enviarCorreo(correo))
+        .toThrow("Debe existir al menos un destinatario.");
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(0);
+
+});
+
+test("no realiza envíos parciales si un destinatario no existe", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario("Bruno", "bruno@gmail.com");
+    const destinatario = new Usuario("Josefina", "josefina@gmail.com");
+
+    servidor.registrarUsuario(remitente);
+    servidor.registrarUsuario(destinatario);
+
+    const correo = new Correo(
+        "Información del proyecto",
+        "Proyecto",
+        1,
+        [
+            new Contacto("Josefina", "josefina@gmail.com"),
+            new Contacto("Julian", "julian@gmail.com")
+        ],
+        new Contacto("Bruno", "bruno@gmail.com")
+    );
+
+    expect(() => servidor.enviarCorreo(correo))
+        .toThrow("El destinatario no está registrado.");
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(0);
+
+    expect(destinatario.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+});
+
+test("no permite que un usuario se envíe un correo a sí mismo", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const usuario = new Usuario("Francesca", "francesca@gmail.com");
+
+    servidor.registrarUsuario(usuario);
+
+    const correo = new Correo(
+        "Recordatorio personal",
+        "Recordatorio",
+        1,
+        [new Contacto("Francesca", "francesca@gmail.com")],
+        new Contacto("Francesca", "francesca@gmail.com")
+    );
+
+    expect(() => servidor.enviarCorreo(correo))
+        .toThrow("No se permite el envío a uno mismo.");
+
+    expect(usuario.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(0);
+
+    expect(usuario.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+});
+
+
 
 });
