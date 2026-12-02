@@ -1,9 +1,9 @@
 
-
+import type { IGestorCarpetas } from "../interfaces/Igestorcarpetas";
 import { Correo } from "../correos/Correos";
 import { contieneTexto, esFavorito, esNoLeido } from "./Predicado";
 
-export class GestorCarpetas {
+export class GestorCarpetas implements IGestorCarpetas {
 
     private recibidos: Correo[] = [];
     private enviados: Correo[] = [];
