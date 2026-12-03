@@ -74,10 +74,19 @@ import {Contacto} from "../correos/Contacto";
     };
 
     export const contieneTexto = (texto: string) => {
-          return combinarOR(
-              combinarOR(asuntoContiene(texto), cuerpoContiene(texto)),
-              combinarOR(remitenteContiene(texto), destinatarioContiene(texto))
-          );
+
+         const textoNormalizado = texto.trim().toLowerCase();
+
+         return combinarOR(
+              combinarOR(
+                  asuntoContiene(textoNormalizado),
+                  cuerpoContiene(textoNormalizado)
+                ),
+                combinarOR(
+                  remitenteContiene(textoNormalizado),
+                  destinatarioContiene(textoNormalizado)
+                )
+         );
     };
 
     export const remitenteDelDominio = (dominio: string) => {
@@ -103,7 +112,13 @@ import {Contacto} from "../correos/Contacto";
     );
 
     export const paraSeguimiento = combinarAND(
-        combinarOR(asuntoContiene("proyecto"), asuntoContiene("reunion")),
+        combinarOR(
+            asuntoContiene("proyecto"),
+            combinarOR(
+               asuntoContiene("reunión"),
+               asuntoContiene("reunion")
+        )
+        ),
         combinarNOT(esLeido)
     );
 
