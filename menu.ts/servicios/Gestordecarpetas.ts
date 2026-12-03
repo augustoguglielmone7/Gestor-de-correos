@@ -2,6 +2,7 @@
 import type { IGestorCarpetas } from "../interfaces/Igestorcarpetas";
 import { Correo } from "../correos/Correos";
 import { contieneTexto, esFavorito, esNoLeido } from "./Predicado";
+import type { Contacto } from "../correos/Contacto";
 
 export class GestorCarpetas implements IGestorCarpetas {
 
@@ -161,11 +162,42 @@ export class GestorCarpetas implements IGestorCarpetas {
     }
     public moverAEnviados(correoId: number): void {
 
-     if (this.buscarCarpetaDe(correoId) !== "borradores") {
-        throw new Error("El correo debe estar en borradores.");
-     }
+       if (this.buscarCarpetaDe(correoId) !== "borradores") {
+           throw new Error("El correo debe estar en borradores.");
+       }
 
-     this.moverA(correoId, "enviados");
+       const borrador = this.borradores.find(
+          correo => correo.getId() === correoId
+       )!;
+
+       if (!borrador.getAsunto().trim()) {
+           throw new Error("El asunto es obligatorio.");
+       }
+
+       if (borrador.getDestinatarios().length === 0) {
+          throw new Error("Debe existir al menos un destinatario.");
+       }
+
+       this.moverA(correoId, "enviados");
     }
+    public editarBorrador(
+     correoId: number,
+     asunto: string,
+     cuerpo: string,
+     destinatarios: Contacto[]
+    ): void {
+
+         const borrador = this.borradores.find(
+         correo => correo.getId() === correoId
+        );
+
+         if (!borrador) {
+         throw new Error("El borrador no existe.");
+        }
+
+        borrador.setAsunto(asunto);
+        borrador.setCuerpo(cuerpo);
+        borrador.setDestinatarios(destinatarios);
+  }
 }
 
