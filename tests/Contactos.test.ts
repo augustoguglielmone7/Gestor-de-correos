@@ -65,4 +65,75 @@ describe("RF-03: gestion de contactos", () => {
 
         expect(correo.getRemitente()).toEqual(ana);
     });
+    test("no permite crear un contacto con nombre vacío", () => {
+
+     expect(() => new Contacto("", "rocio@gmail.com"))
+        .toThrow("El nombre completo no puede estar vacio.");
+
+     expect(() => new Contacto("   ", "rocio@gmail.com"))
+        .toThrow("El nombre completo no puede estar vacio.");
+
+    });
+
+    test("no permite modificar un contacto inexistente", () => {
+
+     expect(() => gestor.modificarContacto(
+        "tobias@gmail.com",
+        "Tobías Fernández",
+        "tobias2@gmail.com"
+     )).toThrow("El contacto no existe");
+
+     expect(gestor.obtenerContactos()).toHaveLength(1);
+
+    });
+
+    test("no permite eliminar un contacto inexistente", () => {
+
+     expect(() => gestor.eliminarContacto("valeria@gmail.com"))
+        .toThrow("El contacto no existe");
+
+     expect(gestor.obtenerContactos()).toHaveLength(1);
+
+    });
+
+    test("conserva los datos originales si la modificación es inválida", () => {
+
+     expect(() => gestor.modificarContacto(
+        "ana@ucp.edu.ar",
+        "Mariana López",
+        "email-invalido"
+     )).toThrow("El email no es valido.");
+
+     expect(ana.getNombreCompleto()).toBe("Ana Gomez");
+     expect(ana.getEmail()).toBe("ana@ucp.edu.ar");
+
+    }); 
+
+    test("normaliza el nombre y el email de un contacto", () => {
+
+     const contacto = new Contacto(
+        "  Camilo Fernández  ",
+        "  CAMILO@GMAIL.COM  "
+     );
+
+     expect(contacto.getNombreCompleto()).toBe("Camilo Fernández");
+     expect(contacto.getEmail()).toBe("camilo@gmail.com");
+
+     gestor.agregarContacto(contacto);
+
+     expect(gestor.buscarContacto("  CAMILO@GMAIL.COM  "))
+        .toBe(contacto);
+
+    });
+
+    test("consultar contactos no permite modificar el arreglo interno", () => {
+
+     const contactos = gestor.obtenerContactos();
+
+     contactos.pop();
+
+     expect(contactos).toHaveLength(0);
+     expect(gestor.obtenerContactos()).toHaveLength(1);
+
+    });
 });
