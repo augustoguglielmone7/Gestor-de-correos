@@ -1,4 +1,5 @@
 import type { Correo } from "../correos/Correos";
+import type { Contacto } from "../correos/Contacto";
 
 export interface IGestorCarpetas {
 
@@ -26,5 +27,11 @@ export interface IGestorCarpetas {
     eliminar(correoId: number): void;
 
     restaurar(correoId: number): void;
+    editarBorrador(
+       correoId: number,
+       asunto: string,
+       cuerpo: string,
+       destinatarios: Contacto[]
+    ): void;
 
 }
