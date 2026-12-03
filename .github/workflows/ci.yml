@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main, recuperatorio]
   pull_request:
-    branches: [ main ]
+    branches: [main, recuperatorio]
 
 jobs:
   build-y-tests:
@@ -23,5 +23,10 @@ jobs:
       - name: Compilar
         run: npx tsc --noEmit
 
-      - name: Tests
-        run: npx vitest run
+      - name: Tests y cobertura
+        run: >
+          npx vitest run --coverage
+          --coverage.thresholds.statements=90
+          --coverage.thresholds.branches=90
+          --coverage.thresholds.functions=90
+          --coverage.thresholds.lines=90

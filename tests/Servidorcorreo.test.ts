@@ -617,5 +617,204 @@ test("permite enviar un correo previamente guardado como borrador", () => {
         .toEqual([correo]);
 
    });
+   test("no permite enviar dos veces el mismo correo", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario(
+        "Lautaro",
+        "lautaro@gmail.com"
+    );
+
+    const destinatario = new Usuario(
+        "Julieta",
+        "julieta@gmail.com"
+    );
+
+    servidor.registrarUsuario(remitente);
+    servidor.registrarUsuario(destinatario);
+
+    const correo = new Correo(
+        "Información importante",
+        "Comunicado",
+        1,
+        [new Contacto("Julieta", "julieta@gmail.com")],
+        new Contacto("Lautaro", "lautaro@gmail.com")
+    );
+
+    servidor.enviarCorreo(correo);
+
+    expect(() => servidor.enviarCorreo(correo))
+        .toThrow("El correo ya está registrado.");
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(1);
+
+    expect(destinatario.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(1);
+
+    expect(remitente.getBandejas().obtenerCarpeta("borradores"))
+        .toHaveLength(0);
+
+   });
+
+
+   test("evita envíos parciales cuando un destinatario tiene un ID duplicado", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario("Pedro", "pedro@gmail.com");
+    const primero = new Usuario("Luciana", "luciana@gmail.com");
+    const segundo = new Usuario("Javier", "javier@gmail.com");
+    const tercero = new Usuario("Emilia", "emilia@gmail.com");
+
+    servidor.registrarUsuario(remitente);
+    servidor.registrarUsuario(primero);
+    servidor.registrarUsuario(segundo);
+    servidor.registrarUsuario(tercero);
+
+    const correoExistente = new Correo(
+        "Mensaje anterior",
+        "Aviso anterior",
+        1,
+        [new Contacto("Emilia", "emilia@gmail.com")],
+        new Contacto("Rodrigo", "rodrigo@gmail.com")
+    );
+
+    tercero.getBandejas().agregarRecibido(correoExistente);
+
+    const correo = new Correo(
+        "Información para todos",
+        "Reunión",
+        1,
+        [
+            new Contacto("Luciana", "luciana@gmail.com"),
+            new Contacto("Javier", "javier@gmail.com"),
+            new Contacto("Emilia", "emilia@gmail.com")
+        ],
+        new Contacto("Pedro", "pedro@gmail.com")
+    );
+
+    expect(() => servidor.enviarCorreo(correo))
+        .toThrow("Un destinatario ya tiene un correo con ese ID.");
+
+    expect(primero.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+    expect(segundo.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+    expect(tercero.getBandejas().obtenerCarpeta("recibidos"))
+        .toEqual([correoExistente]);
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(0);
+
+    expect(remitente.getBandejas().obtenerCarpeta("borradores"))
+        .toHaveLength(0);
+
+   });
+
+
+   test("no permite enviar un correo diferente al borrador original", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario("Marcos", "marcos@gmail.com");
+    const destinatario = new Usuario("Paula", "paula@gmail.com");
+
+    servidor.registrarUsuario(remitente);
+    servidor.registrarUsuario(destinatario);
+
+    const contactoRemitente = new Contacto(
+        "Marcos",
+        "marcos@gmail.com"
+    );
+
+    const contactoDestinatario = new Contacto(
+        "Paula",
+        "paula@gmail.com"
+    );
+
+    const borrador = new Correo(
+        "Contenido original",
+        "Asunto original",
+        1,
+        [contactoDestinatario],
+        contactoRemitente
+    );
+
+    remitente.getBandejas().agregarBorrador(borrador);
+
+    const correoDiferente = new Correo(
+        "Otro contenido",
+        "Otro asunto",
+        1,
+        [contactoDestinatario],
+        contactoRemitente
+    );
+
+    expect(() => servidor.enviarCorreo(correoDiferente))
+        .toThrow("El correo no coincide con el borrador original.");
+
+    expect(remitente.getBandejas().obtenerCarpeta("borradores"))
+        .toEqual([borrador]);
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(0);
+
+    expect(destinatario.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+   });
+
+
+   test("conserva el borrador si falla la validación de un destinatario", () => {
+
+    const servidor = new ServidorCorreo();
+
+    const remitente = new Usuario("Santino", "santino@gmail.com");
+    const destinatario = new Usuario("Josefina", "josefina@gmail.com");
+
+    servidor.registrarUsuario(remitente);
+    servidor.registrarUsuario(destinatario);
+
+    const borrador = new Correo(
+        "Contenido pendiente",
+        "Proyecto",
+        1,
+        [new Contacto("Josefina", "josefina@gmail.com")],
+        new Contacto("Santino", "santino@gmail.com")
+    );
+
+    const correoExistente = new Correo(
+        "Mensaje anterior",
+        "Aviso",
+        1,
+        [new Contacto("Josefina", "josefina@gmail.com")],
+        new Contacto("Pablo", "pablo@gmail.com")
+    );
+
+    remitente.getBandejas().agregarBorrador(borrador);
+
+    destinatario.getBandejas().agregarRecibido(correoExistente);
+    destinatario.getBandejas().eliminar(1);
+
+    expect(() => servidor.enviarCorreo(borrador))
+        .toThrow("Un destinatario ya tiene un correo con ese ID.");
+
+    expect(remitente.getBandejas().obtenerCarpeta("borradores"))
+        .toEqual([borrador]);
+
+    expect(remitente.getBandejas().obtenerCarpeta("enviados"))
+        .toHaveLength(0);
+
+    expect(destinatario.getBandejas().obtenerCarpeta("recibidos"))
+        .toHaveLength(0);
+
+    expect(destinatario.getBandejas().obtenerCarpeta("eliminados"))
+        .toEqual([correoExistente]);
+
+   });
 
 });
